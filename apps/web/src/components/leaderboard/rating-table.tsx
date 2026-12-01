@@ -39,7 +39,7 @@ export function RatingTable() {
   return (
     <section
       aria-labelledby="rating"
-      className="min-w-0 self-start rounded-lg border bg-card"
+      className="flex min-w-0 flex-col rounded-lg border bg-card"
     >
       <h2 id="rating" className="sr-only">
         Rating
@@ -55,14 +55,14 @@ export function RatingTable() {
           ))}
         </div>
       ) : query.isError ? (
-        <div className="px-6 py-14 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
           <p className="font-medium">Couldn’t load the rating board</p>
           <Button variant="link" size="sm" onClick={() => void query.refetch()}>
             Try again
           </Button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center px-6 py-14 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
           <span className="grid size-11 place-items-center rounded-full bg-secondary">
             <Trophy className="size-5 text-muted-foreground" />
           </span>

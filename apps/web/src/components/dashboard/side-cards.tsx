@@ -1,12 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { CalendarClock, ChevronRight, Clock, ListChecks } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { DifficultyText } from '@/components/difficulty'
-import { RatingName } from '@/components/rating-name'
 import { StatusIcon } from '@/components/status-icon'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { playableProblems } from '@/lib/problems'
 import type { ProblemStatus } from '@/lib/progress'
-import { players, upcomingContests } from '@/lib/sample-data'
+import { tierFor } from '@/lib/sample-data'
+import { useTRPC } from '@/lib/trpc'
+import { cn } from '@/lib/utils'
 import { Panel } from './panel'
 
 const linkClass =
@@ -67,96 +69,74 @@ export function TodaysProblem({
   )
 }
 
-export function UpcomingContests() {
-  return (
-    <Panel
-      title="Upcoming contests"
-      sample
-      action={
-        <Link to="/contests" className={linkClass}>
-          All
-        </Link>
-      }
-    >
-      <ul className="flex flex-col divide-y">
-        {upcomingContests.map((c) => {
-          const start = new Date(c.startsAt)
-          return (
-            <li
-              key={c.id}
-              className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-md bg-surface-2 text-center leading-none">
-                <span className="text-2xs font-medium text-muted-foreground uppercase">
-                  {start.toLocaleDateString('en', { month: 'short' })}
-                </span>
-                <span className="text-sm font-semibold tabular-nums">
-                  {start.getDate()}
-                </span>
-              </span>
-              <div className="min-w-0 text-sm">
-                <p className="truncate font-medium">{c.name}</p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1">
-                    <CalendarClock className="size-3" />
-                    {start.toLocaleTimeString('en', {
-                      hour: 'numeric',
-                      minute: '2-digit',
-                    })}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="size-3" />
-                    {c.durationMin} min
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <ListChecks className="size-3" />
-                    {c.problems} problems
-                  </span>
-                </p>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-    </Panel>
-  )
-}
-
 export function TopThisWeek() {
+  const trpc = useTRPC()
+  const query = useQuery({
+    ...trpc.leaderboard.rating.queryOptions(),
+    staleTime: 60_000,
+  })
+  const rows = (query.data ?? []).slice(0, 5)
   return (
     <Panel
-      title="Top this week"
-      sample
+      title="Top rated"
       action={
         <Link to="/leaderboard" className={linkClass}>
           Leaderboard
         </Link>
       }
     >
-      <ol className="flex flex-col">
-        {players.slice(0, 5).map((p) => (
-          <li key={p.handle}>
-            <Link
-              to="/u/$handle"
-              params={{ handle: p.handle }}
-              className="group -mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+      {query.isPending ? (
+        <div className="space-y-2">
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-7 w-full" />
+          ))}
+        </div>
+      ) : query.isError ? (
+        <p className="text-sm text-muted-foreground">
+          Couldn’t load the ranking.{' '}
+          <button
+            type="button"
+            onClick={() => void query.refetch()}
+            className="font-medium text-brand hover:underline"
+          >
+            Try again
+          </button>
+        </p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No one is rated yet. Solve a problem to take the first spot.
+        </p>
+      ) : (
+        <ol className="flex flex-col">
+          {rows.map((r) => (
+            <li
+              key={r.rank}
+              aria-current={r.isMe ? 'true' : undefined}
+              className="-mx-2 flex items-center gap-3 rounded-md px-2 py-1.5 text-sm"
             >
               <span className="w-4 text-right text-xs font-medium text-muted-foreground tabular-nums">
-                {p.rank}
+                {r.rank}
               </span>
-              <RatingName
-                handle={p.handle}
-                rating={p.rating}
-                className="truncate"
-              />
+              <span
+                className={cn(
+                  'truncate font-medium',
+                  tierFor(r.rating).className,
+                )}
+              >
+                {r.name}
+              </span>
+              {r.isMe && (
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-2xs font-medium text-brand">
+                  You
+                </span>
+              )}
               <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-                {p.rating}
+                {r.rating}
               </span>
-              <ChevronRight className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-            </Link>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      )}
     </Panel>
   )
 }

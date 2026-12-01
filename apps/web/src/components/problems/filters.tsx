@@ -2,11 +2,8 @@ import { useNavigate } from '@tanstack/react-router'
 import type { Difficulty } from '@hookdrill/challenges'
 import {
   ArrowUpDown,
-  Atom,
-  Binary,
   ChevronDown,
   ChevronUp,
-  LayoutGrid,
   ListFilter,
   Search,
   Shuffle,
@@ -59,7 +56,7 @@ export function TopicChips({
   const [open, setOpen] = useState(false)
   const shown = open ? topics : topics.slice(0, 9)
   return (
-    <div className="flex items-start gap-2">
+    <div className="flex items-start gap-2 lg:hidden">
       <ul
         className={cn(
           'flex flex-1 flex-wrap gap-x-1 gap-y-1',
@@ -106,59 +103,6 @@ export function TopicChips({
         {open ? 'Show less' : 'Show more'}
         {open ? <ChevronUp /> : <ChevronDown />}
       </Button>
-    </div>
-  )
-}
-
-const categories = [
-  { value: undefined, label: 'All', icon: LayoutGrid },
-  { value: 'react' as const, label: 'React UI', icon: Atom },
-  { value: 'dsa' as const, label: 'DSA', icon: Binary },
-]
-
-export function CategoryPills({
-  track,
-  update,
-}: {
-  track?: 'react' | 'dsa'
-  update: Update
-}) {
-  return (
-    <div role="group" aria-label="Track" className="flex flex-wrap gap-2">
-      {categories.map(({ value, label, icon: Icon }) => {
-        const on = track === value
-        const count = value
-          ? playableProblems.filter((p) => p.track === value).length
-          : playableProblems.length
-        return (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={on}
-            // A track with nothing open yet can't be filtered to.
-            disabled={count === 0}
-            onClick={() => update({ track: value })}
-            className={cn(
-              'inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-              focusRing,
-              on
-                ? 'bg-foreground text-background'
-                : 'bg-secondary text-secondary-foreground enabled:hover:bg-accent',
-            )}
-          >
-            <Icon className="size-4" />
-            {label}
-            <span
-              className={cn(
-                'text-xs tabular-nums',
-                on ? 'opacity-70' : 'text-muted-foreground',
-              )}
-            >
-              {count === 0 ? 'Soon' : count}
-            </span>
-          </button>
-        )
-      })}
     </div>
   )
 }
@@ -272,7 +216,7 @@ export function Toolbar({
                 size="icon"
                 aria-label={filters ? `Filters (${filters} active)` : 'Filters'}
                 className={cn(
-                  'relative rounded-full',
+                  'relative rounded-full lg:hidden',
                   filters > 0 && 'bg-secondary text-brand',
                 )}
               >

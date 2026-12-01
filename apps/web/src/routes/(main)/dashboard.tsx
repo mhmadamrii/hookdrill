@@ -11,11 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMyProgress } from '@/lib/progress'
 import { SignInPrompt } from '@/components/dashboard/sign-in-prompt'
-import {
-  TodaysProblem,
-  TopThisWeek,
-  UpcomingContests,
-} from '@/components/dashboard/side-cards'
+import { TodaysProblem, TopThisWeek } from '@/components/dashboard/side-cards'
 
 export const Route = createFileRoute('/(main)/dashboard')({
   head: () => ({ meta: [{ title: 'Dashboard · HookDrill' }] }),
@@ -97,7 +93,6 @@ function Dashboard() {
           </div>
           <aside className="flex min-w-0 flex-col gap-5">
             <TodaysProblem status={status} />
-            <UpcomingContests />
             <TopThisWeek />
           </aside>
         </div>

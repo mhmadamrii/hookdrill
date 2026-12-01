@@ -1,20 +1,20 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
-import { DifficultyText } from '@/components/difficulty'
+import { ArrowRight, Check } from 'lucide-react'
 import { HowItWorks } from '@/components/landing/how-it-works'
 import { ProblemPreview } from '@/components/landing/problem-preview'
 import { WorkspaceMock } from '@/components/landing/workspace-mock'
+import {
+  Audience,
+  Faq,
+  Features,
+  Scoring,
+  StackStrip,
+} from '@/components/landing/saas'
 import { SiteFooter } from '@/components/site-footer'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/lib/auth-client'
-import { playableProblems } from '@/lib/problems'
 
-import {
-  Arena,
-  FinalCta,
-  Tracks,
-  WhyByHand,
-} from '@/components/landing/sections'
+import { FinalCta, WhyByHand } from '@/components/landing/sections'
 
 export const Route = createFileRoute('/(main)/')({
   head: () => ({
@@ -45,11 +45,14 @@ function Landing() {
     <div className="landing overflow-x-clip">
       <style>{landingCss}</style>
       <Hero signedIn={signedIn} />
-      <HowItWorks />
-      <ProblemPreview />
+      <StackStrip />
       <WhyByHand />
-      <Tracks />
-      <Arena />
+      <HowItWorks />
+      <Features />
+      <ProblemPreview />
+      <Audience />
+      <Scoring />
+      <Faq />
       <FinalCta signedIn={signedIn} />
       <SiteFooter />
     </div>
@@ -58,8 +61,16 @@ function Landing() {
 
 function Hero({ signedIn }: { signedIn: boolean }) {
   return (
-    <section aria-labelledby="hero-heading" className="relative">
-      <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-4 pt-14 pb-20 md:px-6 md:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pt-24 lg:pb-28">
+    <section
+      aria-labelledby="hero-heading"
+      className="relative isolate overflow-hidden"
+    >
+      {/* dot grid as on /signin, faded toward the edges; follows the theme via the border token */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[radial-gradient(var(--border)_1.2px,transparent_1.2px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_80%_75%_at_50%_45%,black,transparent)]"
+      />
+      <div className="mx-auto grid max-w-[1440px] items-start gap-12 px-4 pt-14 pb-20 md:px-6 md:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pt-10 lg:pb-24">
         <div className="max-w-xl">
           <h1
             id="hero-heading"
@@ -90,32 +101,18 @@ function Hero({ signedIn }: { signedIn: boolean }) {
               </Link>
             </Button>
           </div>
-          <Link
-            to="/future"
-            className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
-          >
-            How software gets built next, and why we exist
-            <ArrowRight className="size-3.5" />
-          </Link>
-          <div className="mt-8 border-t pt-5">
-            <p className="text-sm text-muted-foreground">
-              Open now in the React track
-            </p>
-            <ul className="mt-2.5 flex flex-wrap gap-2">
-              {playableProblems.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    to="/problems/$slug"
-                    params={{ slug: p.slug }}
-                    className="inline-flex h-8 items-center gap-2 rounded-full border bg-card px-3 text-sm font-medium transition-colors hover:border-foreground/20 hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
-                    {p.title}
-                    <DifficultyText level={p.difficulty} className="text-xs" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t pt-5 text-sm text-muted-foreground">
+            {[
+              'React and TypeScript',
+              'Hidden tests',
+              'No AI in the editor',
+            ].map((s) => (
+              <li key={s} className="flex items-center gap-2">
+                <Check className="size-4 text-accepted" />
+                {s}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="relative isolate min-w-0">

@@ -1,17 +1,10 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import {
-  BookOpen,
-  BrainCircuit,
-  GraduationCap,
-  Star,
-  Trophy,
-} from 'lucide-react'
+import { BookOpen, Star } from 'lucide-react'
 import type { ComponentType, ReactNode } from 'react'
-import { aiEngineer } from '@hookdrill/courses'
-import { useCourseProgress } from '@/lib/courses'
 import { useFavorites } from '@/lib/favorites'
 import { playableProblems } from '@/lib/problems'
 import { cn } from '@/lib/utils'
+import { SidebarFilters } from './sidebar-filters'
 
 const row =
   'flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
@@ -66,21 +59,8 @@ export function LibrarySidebar() {
       <Item icon={BookOpen} to="/problems" inactive={onFavorites}>
         Library
       </Item>
-      <Item
-        icon={GraduationCap}
-        to="/courses"
-        // Stays active on every course page.
-        activeOptions={{ exact: false }}
-      >
-        Courses
-      </Item>
-      <Item icon={Trophy} to="/contests">
-        Contests
-      </Item>
 
       <div className="my-3 h-px bg-border" />
-
-      <MyCourses />
 
       <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">
         My lists
@@ -102,32 +82,8 @@ export function LibrarySidebar() {
           ? 'Star a problem to keep it here. Saved in this browser.'
           : 'Saved in this browser.'}
       </p>
-    </nav>
-  )
-}
 
-/** Courses the user has started, so they can jump back in. */
-function MyCourses() {
-  const progress = useCourseProgress(aiEngineer)
-  if (!progress.signedIn || progress.done === 0) return null
-  return (
-    <>
-      <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">
-        My courses
-      </h2>
-      <Item
-        icon={BrainCircuit}
-        to="/courses/$course"
-        params={{ course: aiEngineer.slug } as never}
-        badge={
-          <span className="text-xs tabular-nums">
-            {progress.done}/{progress.total}
-          </span>
-        }
-      >
-        {aiEngineer.title}
-      </Item>
-      <div className="h-3" />
-    </>
+      <SidebarFilters />
+    </nav>
   )
 }

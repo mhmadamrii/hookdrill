@@ -10,20 +10,8 @@ export function SiteFooter() {
           <Link to="/problems" className="hover:text-foreground">
             Problems
           </Link>
-          <Link to="/courses" className="hover:text-foreground">
-            Courses
-          </Link>
-          <Link to="/contests" className="hover:text-foreground">
-            Contests
-          </Link>
           <Link to="/leaderboard" className="hover:text-foreground">
             Leaderboard
-          </Link>
-          <Link to="/builder-lab" className="hover:text-foreground">
-            System Design
-          </Link>
-          <Link to="/future" className="hover:text-foreground">
-            Why HookDrill
           </Link>
         </nav>
         <p>Practice by hand. Verified by tests.</p>

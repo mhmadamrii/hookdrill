@@ -21,24 +21,19 @@ import { TestStrip, type CellState } from '@/components/test-strip'
 import { cn } from '@/lib/utils'
 import { CodeLines } from './code-lines'
 
-const CODE = `export default function App() {
-  const [todos, setTodos] = useState([]);
-  const [text, setText] = useState("");
+const CODE = `function add(e) {
+  e.preventDefault();
+  if (!text.trim()) return;
+  setTodos([...todos, { id: Date.now(), text }]);
+}
 
-  function add(e) {
-    e.preventDefault();
-    if (!text.trim()) return;
-    setTodos([...todos, { id: Date.now(), text }]);
-    setText("");
-  }
-
-  return (
-    <form onSubmit={add}>
-      <input data-testid="todo-input" value={text} />
-      <button data-testid="add-button">Add</button>
-      <ul>
-        {todos.map((t) => (
-          <li data-testid="todo-item" data-done={t.done}>`
+return (
+  <form onSubmit={add}>
+    <input data-testid="todo-input" value={text} />
+    <button data-testid="add-button">Add</button>
+    <ul>
+      {todos.map((t) => (
+        <li data-testid="todo-item" data-done={t.done}>`
 
 const TESTS = 6
 
@@ -110,7 +105,6 @@ function PanelBar({ children }: { children: React.ReactNode }) {
 const todos = [
   { text: 'Read the spec', done: true },
   { text: 'Wire up add and toggle', done: true },
-  { text: 'Edit in place', done: false },
 ]
 
 function PreviewTodo() {
@@ -161,12 +155,10 @@ function Console({ passed }: { passed: number }) {
   const names = [
     'adds a todo with the Add button and with Enter',
     'ignores empty and whitespace-only input',
-    'deletes a todo',
-    'edits a todo and saves the new text',
   ]
   return (
     <div className="flex flex-1 flex-col gap-2.5 p-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex min-h-[2.75rem] flex-wrap content-start items-baseline gap-x-3 gap-y-1">
         <span
           className={cn(
             'text-[15px] font-semibold transition-colors duration-300',
@@ -177,7 +169,17 @@ function Console({ passed }: { passed: number }) {
           {done ? 'Accepted' : 'Running tests'}
         </span>
         <span className="text-2xs text-muted-foreground tabular-nums">
-          {passed} / {TESTS} passed{done && <> · Runtime 412 ms</>}
+          {passed} / {TESTS} passed
+          <span
+            aria-hidden={!done}
+            className={cn(
+              'transition-opacity duration-300',
+              !done && 'opacity-0',
+            )}
+          >
+            {' '}
+            · Runtime 412 ms
+          </span>
         </span>
       </div>
       <TestStrip cells={cells} />
@@ -202,7 +204,7 @@ function Console({ passed }: { passed: number }) {
         ))}
         <li className="flex items-center gap-1.5 text-muted-foreground">
           <Lock className="size-3 shrink-0" />
-          +2 more · test code stays hidden
+          +4 more · test code stays hidden
         </li>
       </ul>
     </div>
@@ -261,21 +263,16 @@ export function WorkspaceMock({ className }: { className?: string }) {
               <div className="border-b px-2 py-1 font-medium text-muted-foreground">
                 Required test ids
               </div>
-              {[
-                'todo-input',
-                'add-button',
-                'todo-item',
-                'toggle-button',
-                'edit-button',
-                'delete-button',
-              ].map((id) => (
-                <div
-                  key={id}
-                  className="border-b px-2 py-1 font-mono text-foreground/85 last:border-b-0"
-                >
-                  {id}
-                </div>
-              ))}
+              {['todo-input', 'add-button', 'todo-item', 'toggle-button'].map(
+                (id) => (
+                  <div
+                    key={id}
+                    className="border-b px-2 py-1 font-mono text-foreground/85 last:border-b-0"
+                  >
+                    {id}
+                  </div>
+                ),
+              )}
             </div>
             <ul className="space-y-1.5 text-xs text-muted-foreground">
               {[
@@ -307,7 +304,7 @@ export function WorkspaceMock({ className }: { className?: string }) {
                 React · TSX
               </span>
             </PanelBar>
-            <CodeLines code={CODE} start={3} activeLine={18} className="py-2" />
+            <CodeLines code={CODE} start={7} activeLine={12} className="py-2" />
           </Panel>
 
           {/* preview + console */}

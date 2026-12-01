@@ -6,8 +6,6 @@ import { UserMenu } from '@/components/user-menu'
 
 const nav = [
   { to: '/problems', label: 'Problems' },
-  { to: '/courses', label: 'Courses' },
-  { to: '/contests', label: 'Contests' },
   { to: '/leaderboard', label: 'Leaderboard' },
 ] as const
 

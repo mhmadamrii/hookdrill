@@ -10,11 +10,7 @@ import { useFavorites } from '@/lib/favorites'
 import { playableProblems } from '@/lib/problems'
 import { useMyProgress } from '@/lib/progress'
 import { Banners } from '@/components/problems/banners'
-import {
-  CategoryPills,
-  Toolbar,
-  TopicChips,
-} from '@/components/problems/filters'
+import { Toolbar, TopicChips } from '@/components/problems/filters'
 import {
   applyProblemsSearch,
   validateProblemsSearch,
@@ -74,7 +70,6 @@ function Problems() {
 
         <div className="flex flex-col gap-4 border-t pt-5">
           <TopicChips active={search.tag} onSelect={(tag) => update({ tag })} />
-          <CategoryPills track={search.track} update={update} />
           <Toolbar
             search={search}
             update={update}

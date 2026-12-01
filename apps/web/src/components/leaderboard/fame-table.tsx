@@ -38,7 +38,7 @@ export function FameTable({
   return (
     <section
       aria-labelledby="fame"
-      className="min-w-0 self-start rounded-lg border bg-card"
+      className="flex min-w-0 flex-col rounded-lg border bg-card"
     >
       <h2 id="fame" className="sr-only">
         Fame
@@ -71,14 +71,14 @@ export function FameTable({
           ))}
         </div>
       ) : query.isError ? (
-        <div className="px-6 py-14 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
           <p className="font-medium">Couldn’t load the fame board</p>
           <Button variant="link" size="sm" onClick={() => void query.refetch()}>
             Try again
           </Button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center px-6 py-14 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
           <span className="grid size-11 place-items-center rounded-full bg-secondary">
             <Users className="size-5 text-muted-foreground" />
           </span>
