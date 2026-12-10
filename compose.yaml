@@ -14,12 +14,12 @@ services:
       NODE_ENV: production
       DATABASE_URL: ${DATABASE_URL}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
-      BETTER_AUTH_URL: https://${API_HOST:-api.hookdrill.yappers.online}
-      WEB_ORIGIN: https://${WEB_HOST:-hookdrill.yappers.online}
+      BETTER_AUTH_URL: https://${API_HOST:-api.hookdrill.mhmadamrii.com}
+      WEB_ORIGIN: https://${WEB_HOST:-hookdrill.mhmadamrii.com}
       API_PORT: '3001'
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
-      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.hookdrill.yappers.online}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.hookdrill.mhmadamrii.com}
     # Migrate, sync challenges, then serve. A failure exits before the API starts.
     command:
       - sh
